@@ -1,0 +1,37 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+backend/.venv/
+ml-engine/.venv/
+*.log
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Datasets & Model Weights (large binaries / external downloads)
+ml-engine/datasets/raw/
+ml-engine/datasets/processed/
+ml-engine/datasets/taco/
+ml-engine/weights/*.pt
+ml-engine/weights/*.onnx
+backend/*.pt
+backend/data/
+backend/uploads/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
