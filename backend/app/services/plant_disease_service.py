@@ -183,12 +183,12 @@ class PlantDiseaseService:
             fg = np.ones_like(bright, dtype=bool)
 
         fr, fg_c, fb, fb_bright, fsat = r[fg], g[fg], b[fg], bright[fg], sat[fg]
-        healthy_green = float(np.mean((fg_c > fr * 1.08) & (fg_c > fb * 1.10) & (fb_bright >= 0.20)))
+        healthy_green = float(np.mean((fg_c > fr * 1.06) & (fg_c > fb * 1.08) & (fb_bright >= 0.18)))
         chlorosis = float(np.mean((fr > 0.45) & (fg_c > 0.42) & (fb < 0.30)))
-        necrosis = float(np.mean((fr >= fg_c) & (fb_bright < 0.42) & (fsat < 0.55)))
+        necrosis = float(np.mean((fr > fg_c * 1.05) & (fb_bright < 0.55)))
         mildew = float(np.mean((fb_bright > 0.68) & (fsat < 0.18)))
 
-        if necrosis >= 0.16 or (necrosis + chlorosis) >= 0.32:
+        if necrosis >= 0.16 or (necrosis + chlorosis) >= 0.32 or (healthy_green < 0.15 and mildew < 0.15):
             candidates = [
                 DiseasePrediction(
                     raw_label="Tomato___Early_blight",

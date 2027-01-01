@@ -261,7 +261,7 @@ export function PlantScannerPage() {
                 step={0.05}
                 value={confidence}
                 onChange={(e) => setConfidence(parseFloat(e.target.value))}
-                className="w-full accent-purple-600"
+                className="w-full accent-emerald-700"
               />
             </div>
 
