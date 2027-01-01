@@ -27,6 +27,11 @@ ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/jpg"}
 async def scan_plant_leaf(
     file: UploadFile = File(...),
     confidence_threshold: float = Form(default=0.35),
+    crop_hint: str = Form(default=""),
+    growth_stage: str = Form(default="Vegetative"),
+    temperature_c: float = Form(default=26.0),
+    humidity_pct: float = Form(default=68.0),
+    symptoms: str = Form(default=""),
 ) -> DiagnosisRecord:
     settings = get_settings()
     if file.content_type and file.content_type.lower() not in ALLOWED_IMAGE_TYPES:
@@ -74,29 +79,42 @@ async def scan_plant_leaf(
 
     if primary.is_healthy:
         clinical_summary = (
-            f"Leaf sample identified as {primary.crop} (Healthy) with "
+            f"Leaf sample identified as {crop_hint or primary.crop} (Healthy · {growth_stage} stage) with "
             f"{primary.confidence * 100:.1f}% AI confidence and {leaf_metrics.green_health_ratio:.1f}% "
-            "healthy chlorophyll-rich foliage."
+            f"healthy foliage at {temperature_c:.0f}°C / {humidity_pct:.0f}% RH."
         )
     else:
+        spread_note = (
+            "High humidity favors rapid fungal/oomycete spread."
+            if humidity_pct >= 75
+            else ("Warm conditions accelerate insect vector activity." if temperature_c >= 28 else "Monitor adjacent plants over 48 hours.")
+        )
         clinical_summary = (
-            f"Detected {primary.disease} ({primary.pathogen_type} pathogen) on {primary.crop} "
-            f"with {primary.confidence * 100:.1f}% AI confidence. Estimated {severity_level} severity "
-            f"({leaf_metrics.lesion_area_percent:.1f}% lesion/spot area, "
-            f"{leaf_metrics.chlorosis_percent:.1f}% chlorosis)."
+            f"Detected {primary.disease} ({primary.pathogen_type} pathogen) on {crop_hint or primary.crop} "
+            f"({growth_stage} stage) with {primary.confidence * 100:.1f}% AI confidence. "
+            f"Estimated {severity_level} severity ({leaf_metrics.lesion_area_percent:.1f}% lesion area). "
+            f"Field Weather ({temperature_c:.0f}°C, {humidity_pct:.0f}% RH): {spread_note}"
         )
 
     recommendations = recommendation_service.build_recommendations(
-        crop_name=primary.crop,
+        crop_name=crop_hint or primary.crop,
         disease_name=primary.disease,
         pathogen_type=primary.pathogen_type,
         severity_level=severity_level,
     )
+    if humidity_pct >= 75 and not primary.is_healthy:
+        recommendations.spread_warnings.append(
+            f"Field humidity is {humidity_pct:.0f}% — avoid overhead irrigation to curb spore germination."
+        )
+    if symptoms.strip():
+        recommendations.cultural_practices.append(
+            f"Reported field symptoms ({symptoms.strip()}) logged for follow-up scouting."
+        )
 
     record = DiagnosisRecord(
         diagnosis_id=diagnosis_id,
         image_url=image_url,
-        crop_name=primary.crop,
+        crop_name=crop_hint or primary.crop,
         disease_name=primary.disease,
         is_healthy=primary.is_healthy,
         severity_level=severity_level,

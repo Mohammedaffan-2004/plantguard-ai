@@ -17,12 +17,12 @@ import { useTheme } from '@/context/ThemeContext'
 import { cn } from '@/utils/cn'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/scanner', label: 'Leaf Scanner', icon: Camera },
-  { to: '/history', label: 'Diagnosis History', icon: History },
-  { to: '/analytics', label: 'Disease Analytics', icon: BarChart3 },
-  { to: '/reports', label: 'PDF Reports', icon: FileText },
-  { to: '/about', label: 'Crops & Model Info', icon: Info },
+  { to: '/', label: 'Field Dashboard', icon: LayoutDashboard },
+  { to: '/scanner', label: '3-Step Leaf Triage', icon: Camera },
+  { to: '/history', label: 'Farm Log', icon: History },
+  { to: '/analytics', label: 'Outbreak Analytics', icon: BarChart3 },
+  { to: '/reports', label: 'Field Reports', icon: FileText },
+  { to: '/about', label: 'Crop Knowledge Base', icon: Info },
 ]
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
@@ -35,7 +35,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="mb-6 flex items-center gap-3 px-2 py-1">
           <div
             style={{ background: 'var(--hero-gradient)' }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md shadow-purple-500/20"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md shadow-emerald-900/15"
           >
             <Sprout className="h-5 w-5" />
           </div>

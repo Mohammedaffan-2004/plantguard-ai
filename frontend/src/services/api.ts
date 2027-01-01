@@ -50,13 +50,27 @@ export async function getSupportedCrops(): Promise<SupportedCropsResponse> {
   return data
 }
 
+export interface FieldContextInput {
+  cropHint?: string
+  growthStage?: string
+  temperatureC?: number
+  humidityPct?: number
+  symptoms?: string[]
+}
+
 export async function scanLeafImage(
   file: File,
-  confidenceThreshold = 0.35
+  confidenceThreshold = 0.35,
+  field?: FieldContextInput
 ): Promise<DiagnosisRecord> {
   const formData = new FormData()
   formData.append('file', file)
   formData.append('confidence_threshold', String(confidenceThreshold))
+  if (field?.cropHint) formData.append('crop_hint', field.cropHint)
+  if (field?.growthStage) formData.append('growth_stage', field.growthStage)
+  if (field?.temperatureC !== undefined) formData.append('temperature_c', String(field.temperatureC))
+  if (field?.humidityPct !== undefined) formData.append('humidity_pct', String(field.humidityPct))
+  if (field?.symptoms?.length) formData.append('symptoms', field.symptoms.join(', '))
   const { data } = await client.post<DiagnosisRecord>('/diagnoses/scan', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
