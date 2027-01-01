@@ -12,7 +12,7 @@ interface LeafPreviewProps {
 const BOX_COLORS: Record<SeverityLevel, string> = {
   Healthy: '#10b981',
   Mild: '#f59e0b',
-  Moderate: '#9333ea',
+  Moderate: '#c2410c',
   Severe: '#e11d48',
 }
 
@@ -42,7 +42,9 @@ export function LeafPreview({
         >
           <span
             style={{ backgroundColor: color }}
-            className="absolute -top-6 left-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm"
+            className={`absolute left-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm ${
+              bbox.y1 < 0.08 ? 'top-1.5' : '-top-6'
+            }`}
           >
             {label} ({Math.round(confidence * 100)}%) · {severity}
           </span>
