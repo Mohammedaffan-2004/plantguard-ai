@@ -3,43 +3,44 @@
 @layer base {
   :root {
     --bg-primary: #ffffff;
-    --bg-secondary: #faf7ff;
-    --bg-tertiary: #f3ecff;
-    --text-primary: #1e1338;
-    --text-secondary: #534670;
-    --text-muted: #7c6f99;
-    --border-subtle: #e9dfff;
-    --border-strong: #d4c2fc;
-    --accent-primary: #7c3aed;
-    --accent-primary-hover: #6d28d9;
-    --accent-secondary: #a855f7;
-    --accent-soft: #f3e8ff;
-    --hero-gradient: linear-gradient(135deg, #7c3aed 0%, #9333ea 55%, #c026d3 100%);
-    --status-healthy: #10b981;
-    --status-warning: #f59e0b;
-    --status-danger: #e11d48;
+    --bg-secondary: #f6f9f6;
+    --bg-tertiary: #ebf2ec;
+    --text-primary: #14261a;
+    --text-secondary: #3f5747;
+    --text-muted: #647b6c;
+    --border-subtle: #dce7de;
+    --border-strong: #bfd4c3;
+    --accent-primary: #166534;
+    --accent-primary-hover: #14532d;
+    --accent-secondary: #15803d;
+    --accent-soft: #ecfdf5;
+    --hero-gradient: linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%);
+    --status-healthy: #15803d;
+    --status-warning: #c2410c;
+    --status-danger: #be123c;
   }
 
   .dark {
-    --bg-primary: #140f24;
-    --bg-secondary: #0b0816;
-    --bg-tertiary: #1d1536;
-    --text-primary: #f5f0ff;
-    --text-secondary: #c4b5fd;
-    --text-muted: #8b7ab8;
-    --border-subtle: #2b1f4a;
-    --border-strong: #43306e;
-    --accent-primary: #a855f7;
-    --accent-primary-hover: #c084fc;
-    --accent-secondary: #c084fc;
-    --accent-soft: rgba(168, 85, 247, 0.16);
-    --hero-gradient: linear-gradient(135deg, #6d28d9 0%, #7e22ce 55%, #a21caf 100%);
-    --status-healthy: #34d399;
-    --status-warning: #fbbf24;
+    --bg-primary: #0f1a13;
+    --bg-secondary: #08100b;
+    --bg-tertiary: #16261c;
+    --text-primary: #ecf5ee;
+    --text-secondary: #a7c4b0;
+    --text-muted: #769480;
+    --border-subtle: #1f3326;
+    --border-strong: #2e4a38;
+    --accent-primary: #22c55e;
+    --accent-primary-hover: #4ade80;
+    --accent-secondary: #4ade80;
+    --accent-soft: rgba(34, 197, 94, 0.14);
+    --hero-gradient: linear-gradient(135deg, #14532d 0%, #166534 55%, #065f46 100%);
+    --status-healthy: #4ade80;
+    --status-warning: #fb923c;
     --status-danger: #fb7185;
   }
 
-  body {
+  html, body {
+    overflow-x: hidden;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--bg-secondary);
     color: var(--text-primary);

@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from io import BytesIO
+import csv
+from io import BytesIO, StringIO
 import uuid
 from typing import Optional
 from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
@@ -127,6 +128,45 @@ async def list_diagnoses(
 ) -> DiagnosisListResponse:
     items = await diagnosis_repository.list_all(severity=severity, crop=crop, limit=limit)
     return DiagnosisListResponse(items=items, total=len(items))
+
+
+@router.get("/diagnoses/export.csv")
+async def export_diagnoses_csv() -> Response:
+    items = await diagnosis_repository.list_all(limit=500)
+    buf = StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Diagnosis ID",
+            "Crop",
+            "Disease",
+            "Severity",
+            "Pathogen Type",
+            "Confidence (%)",
+            "Green Health (%)",
+            "Lesion Area (%)",
+            "Created At",
+        ]
+    )
+    for it in items:
+        writer.writerow(
+            [
+                it.diagnosis_id,
+                it.crop_name,
+                it.disease_name,
+                it.severity_level,
+                it.pathogen_type,
+                round(it.confidence_score * 100, 1),
+                round(it.leaf_metrics.green_health_ratio, 1),
+                round(it.leaf_metrics.lesion_area_percent, 1),
+                it.created_at,
+            ]
+        )
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="plantguard_diagnoses.csv"'},
+    )
 
 
 @router.get("/diagnoses/{diagnosis_id}", response_model=DiagnosisRecord)

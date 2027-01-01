@@ -13,8 +13,21 @@ const API_V1 = `${API_BASE}/api/v1`
 
 const client = axios.create({
   baseURL: API_V1,
-  timeout: 120000,
+  timeout: 45000,
 })
+
+export function getFriendlyApiError(err: unknown, fallback = 'AI engine is waking up or temporarily unreachable.'): string {
+  if (axios.isAxiosError(err)) {
+    const detail = err.response?.data?.detail
+    if (typeof detail === 'string' && detail.trim()) return detail
+    if (err.code === 'ECONNABORTED') return 'Request timed out while waking the AI engine. Please retry.'
+  }
+  return fallback
+}
+
+export function getExportCsvUrl(): string {
+  return `${API_V1}/diagnoses/export.csv`
+}
 
 export function resolveMediaUrl(path: string): string {
   if (!path) return ''

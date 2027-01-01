@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { getAnalytics, getHealth, resolveMediaUrl } from '@/services/api'
+import { getAnalytics, getExportCsvUrl, getFriendlyApiError, getHealth, resolveMediaUrl } from '@/services/api'
 import type { AnalyticsSummary, HealthResponse } from '@/types/plant'
 
 export function DashboardPage() {
@@ -34,9 +34,9 @@ export function DashboardPage() {
           setAnalytics(a)
           setHealth(h)
         }
-      } catch {
+      } catch (err) {
         if (active) {
-          setError('Unable to reach the PlantGuard AI backend. Make sure the FastAPI server is running.')
+          setError(getFriendlyApiError(err, 'Waking up Render AI backend — refresh in a few seconds if cold-starting.'))
         }
       } finally {
         if (active) setLoading(false)
@@ -50,10 +50,10 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Purple Hero Banner */}
+      {/* Botanical Hero Banner */}
       <div
         style={{ background: 'var(--hero-gradient)' }}
-        className="relative overflow-hidden rounded-2xl p-6 text-white shadow-lg shadow-purple-500/20 sm:p-8"
+        className="relative overflow-hidden rounded-2xl p-6 text-white shadow-lg shadow-emerald-900/15 sm:p-8"
       >
         <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
@@ -64,26 +64,26 @@ export function DashboardPage() {
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               PlantGuard AI Diagnostic Studio
             </h1>
-            <p className="max-w-xl text-sm text-purple-100">
-              Upload or capture a plant leaf photo for instant MobileNetV2 disease classification across
+            <p className="max-w-xl text-sm text-emerald-50">
+              Upload or capture a plant leaf photo for instant disease classification across
               14 crops, lesion severity grading, and organic or targeted treatment plans.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link to="/scanner">
-              <Button className="bg-white text-purple-700 hover:bg-purple-50 shadow-sm">
+              <Button className="bg-white text-emerald-800 hover:bg-emerald-50 shadow-sm">
                 <Camera className="h-4 w-4" />
                 Scan Leaf Now
               </Button>
             </Link>
-            <Link to="/analytics">
+            <a href={getExportCsvUrl()}>
               <Button
                 variant="secondary"
                 className="border-white/30 bg-white/15 text-white hover:bg-white/25"
               >
-                View Analytics
+                Export CSV
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </div>

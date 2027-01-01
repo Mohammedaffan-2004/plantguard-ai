@@ -10,6 +10,6 @@ services:
       - key: APP_ENV
         value: production
       - key: CORS_ORIGINS
-        value: https://your-frontend.vercel.app
+        value: https://plantguard-ai-flax.vercel.app
       - key: MONGODB_URI
         sync: false

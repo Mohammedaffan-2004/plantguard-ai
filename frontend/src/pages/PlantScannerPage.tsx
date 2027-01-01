@@ -19,8 +19,49 @@ import { SeverityBadge } from '@/components/SeverityBadge'
 import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card'
-import { getReportPdfUrl, resolveMediaUrl, scanLeafImage } from '@/services/api'
+import { getFriendlyApiError, getReportPdfUrl, resolveMediaUrl, scanLeafImage } from '@/services/api'
 import type { DiagnosisRecord } from '@/types/plant'
+
+const SAMPLE_LEAVES: { label: string; filename: string; base: string; spot?: string; spotCount?: number }[] = [
+  { label: 'Sample: Healthy Leaf', filename: 'sample_healthy_leaf.png', base: '#15803d' },
+  { label: 'Sample: Early Blight', filename: 'sample_early_blight.png', base: '#4d7c0f', spot: '#78350f', spotCount: 8 },
+  { label: 'Sample: Powdery Mildew', filename: 'sample_powdery_mildew.png', base: '#166534', spot: '#f1f5f9', spotCount: 9 },
+]
+
+function buildSampleLeafFile(preset: (typeof SAMPLE_LEAVES)[number]): Promise<File> {
+  return new Promise((resolve) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 256
+    canvas.height = 256
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#f6f9f6'
+    ctx.fillRect(0, 0, 256, 256)
+    ctx.fillStyle = preset.base
+    ctx.beginPath()
+    ctx.ellipse(128, 128, 62, 92, 0.25, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.strokeStyle = '#dcfce7'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.moveTo(106, 205)
+    ctx.lineTo(150, 52)
+    ctx.stroke()
+    if (preset.spot && preset.spotCount) {
+      ctx.fillStyle = preset.spot
+      for (let i = 0; i < preset.spotCount; i++) {
+        const x = 96 + ((i * 29) % 64)
+        const y = 78 + ((i * 37) % 100)
+        ctx.beginPath()
+        ctx.arc(x, y, 8 + (i % 6), 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    canvas.toBlob(
+      (blob) => resolve(new File([blob!], preset.filename, { type: 'image/png' })),
+      'image/png'
+    )
+  })
+}
 
 export function PlantScannerPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -107,10 +148,7 @@ export function PlantScannerPage() {
       const record = await scanLeafImage(selectedFile, confidence)
       setResult(record)
     } catch (err: unknown) {
-      const message =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-        'Leaf analysis failed. Ensure the FastAPI backend is running.'
-      setError(message)
+      setError(getFriendlyApiError(err, 'Leaf analysis failed while waking the AI engine. Please retry.'))
     } finally {
       setScanning(false)
     }
@@ -118,11 +156,28 @@ export function PlantScannerPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">AI Plant Leaf Disease Scanner</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          Upload a clear close-up leaf photo or capture with your camera for instant disease diagnosis.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">AI Plant Leaf Disease Scanner</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Upload a clear close-up leaf photo, pick a sample leaf, or capture with your camera.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {SAMPLE_LEAVES.map((preset) => (
+            <button
+              key={preset.filename}
+              type="button"
+              onClick={async () => {
+                const file = await buildSampleLeafFile(preset)
+                handleFileSelected(file)
+              }}
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && <Alert variant="error" title="Scan Error" description={error} />}
